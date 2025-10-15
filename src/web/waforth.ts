@@ -1,4 +1,4 @@
-import wasmModule from "../waforth.wat";
+import wasmModuleUrl from "./waforth.wasm";
 
 const isSafari =
   typeof navigator != "undefined" &&
@@ -157,7 +157,9 @@ class WAForth {
   async load() {
     this.#buffer = "";
 
-    const instance = await WebAssembly.instantiate(wasmModule, {
+    const instance = await WebAssembly.instantiateStreaming(
+      fetch(wasmModuleUrl),
+      {
       shell: {
         ////////////////////////////////////////
         // I/O

@@ -33,15 +33,14 @@ let buildConfig = {
     path.join(__dirname, "src", "web", "examples", "fetch", "fetch"),
     path.join(__dirname, "src", "web", "thurtle", "thurtle"),
   ],
-  entryNames: dev ? "[name]" : "[name]-c$[hash]",
-  assetNames: "[name]-c$[hash]",
   // target: "es6",
   outdir: path.join(__dirname, "public/waforth/dist"),
   publicPath: "/waforth/dist",
   external: ["fs", "stream", "util", "events", "path"],
   minify: !dev,
   loader: {
-    ".wasm": "binary",
+    ".wat": "file",
+    ".wasm": "file",
     ".js": "jsx",
     ".fs": "text",
     ".f": "text",
@@ -58,8 +57,6 @@ let buildConfig = {
   sourcemap: true,
   metafile: true,
   plugins: [
-    wasmTextPlugin({ debug: true }),
-
     // Resolve 'waforth' to the main entrypoint (for examples)
     {
       name: "waforth",
@@ -71,6 +68,14 @@ let buildConfig = {
     },
   ],
 };
+
+if (dev) {
+  buildConfig.entryNames = "[name]";
+  buildConfig.assetNames = "[name]";
+} else {
+  buildConfig.entryNames = "[name]-c$[hash]";
+  buildConfig.assetNames = "[name]-c$[hash]";
+}
 
 const INDEX_TEMPLATE = `<!doctype html>
 <html>
@@ -158,7 +163,20 @@ if (watch) {
   buildConfig = withWatcher(buildConfig, handleBuildFinished, 8081);
 }
 
+const { promisify } = require("util");
+const exec = promisify(require("child_process").exec);
+
+const wat2wasm = path.join(__dirname, "vendor", "wabt", "bin", "wat2wasm");
+
 (async () => {
+  await exec(
+    `${wat2wasm} --debug-names --output=${path.join(
+      __dirname,
+      "src",
+      "web",
+      "waforth.wasm"
+    )} ${path.join(__dirname, "src", "waforth.wat")}`
+  );
   await fs.promises.mkdir("public/waforth", { recursive: true });
   await fs.promises.copyFile(
     "public/favicon.ico",

@@ -5,6 +5,16 @@ const { promisify } = require("util");
 const exec = promisify(require("child_process").exec);
 const path = require("path");
 
+const wat2wasm = path.join(
+  __dirname,
+  "..",
+  "..",
+  "vendor",
+  "wabt",
+  "bin",
+  "wat2wasm"
+);
+
 function wasmTextPlugin({ debug } = {}) {
   return {
     name: "wasm-text",
@@ -29,7 +39,7 @@ function wasmTextPlugin({ debug } = {}) {
         }
         // console.log("wat: compiling %s", args.path);
         const r = await exec(
-          `wat2wasm ${flags.join(" ")} --output=- ${args.path}`,
+          `${wat2wasm} ${flags.join(" ")} --output=- ${args.path}`,
           { encoding: "buffer" }
         );
         return {

@@ -39,11 +39,13 @@
   ],
   "scripts": {
     "build": "node build-web.js",
+    "build-dev": "node build-web.js --development",
     "dev": "node build-web.js --watch --development",
     "test": "node test-web.js",
     "test-watch": "node test-web.js --watch",
     "lint": "eslint . && tsc --noEmit",
-    "prepare": "node build-package.js && cd src/web/notebook && node build.js"
+    "prepare": "node build-package.js && cd src/web/notebook && node build.js",
+    "clean": "rm -rf ./public/waforth/dist && rm -f ./src/web/waforth.wasm"
   },
   "keywords": [
     "forth",
